@@ -1,0 +1,1511 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>인공지능영어1 - TOEIC 단어 학습</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f7f5f0;
+    --surface: #ffffff;
+    --surface2: #f0ede6;
+    --border: #e2ddd6;
+    --accent: #2d5be3;
+    --accent2: #e85d2f;
+    --correct: #1a9e5c;
+    --wrong: #d93025;
+    --text: #1a1814;
+    --text2: #6b6560;
+    --text3: #9e9890;
+    --shadow: 0 2px 12px rgba(0,0,0,0.08);
+    --shadow-lg: 0 8px 32px rgba(0,0,0,0.12);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Noto Sans KR', 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--text);
+    color: #fff;
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 60px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 700;
+    font-size: 1.1rem;
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .logo span {
+    background: var(--accent);
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 20px;
+    letter-spacing: 0.05em;
+  }
+  .header-right {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.8rem;
+    color: rgba(255,255,255,0.5);
+  }
+
+  /* ── MAIN LAYOUT ── */
+  .container {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  /* ── SCREENS ── */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* ── HOME SCREEN ── */
+  .home-hero {
+    text-align: center;
+    padding: 3rem 0 2rem;
+  }
+  .home-hero h1 {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 2.4rem;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 1.2;
+    margin-bottom: 0.75rem;
+  }
+  .home-hero h1 em {
+    font-style: normal;
+    color: var(--accent);
+  }
+  .home-hero p {
+    color: var(--text2);
+    font-size: 1rem;
+    font-weight: 300;
+  }
+
+  .level-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 1rem;
+    margin: 2.5rem 0;
+  }
+  @media (max-width: 600px) {
+    .level-grid { grid-template-columns: repeat(3, 1fr); }
+    .home-hero h1 { font-size: 1.8rem; }
+  }
+
+  .level-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 1.5rem 0.75rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .level-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lg);
+  }
+  .level-card.locked {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .level-card .num {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--accent);
+    line-height: 1;
+  }
+  .level-card .label {
+    font-size: 0.72rem;
+    color: var(--text2);
+    margin-top: 0.3rem;
+    font-weight: 500;
+  }
+  .level-card .badge {
+    position: absolute;
+    top: 8px; right: 8px;
+    font-size: 0.6rem;
+    background: var(--correct);
+    color: #fff;
+    padding: 2px 6px;
+    border-radius: 10px;
+    font-weight: 600;
+  }
+
+  .mode-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .mode-btn {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem 1rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    transition: all 0.15s;
+    text-align: left;
+  }
+  .mode-btn:hover {
+    border-color: var(--accent);
+    box-shadow: var(--shadow);
+  }
+  .mode-btn .icon {
+    font-size: 1.6rem;
+    width: 44px;
+    height: 44px;
+    background: var(--surface2);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .mode-btn .mode-title {
+    font-weight: 600;
+    font-size: 0.95rem;
+    margin-bottom: 0.15rem;
+  }
+  .mode-btn .mode-desc {
+    font-size: 0.78rem;
+    color: var(--text2);
+  }
+
+  /* ── WORD LIST ── */
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.25rem;
+  }
+  .section-header h2 {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .back-btn {
+    background: none;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 0.4rem 0.9rem;
+    cursor: pointer;
+    font-size: 0.82rem;
+    font-family: inherit;
+    color: var(--text2);
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    transition: all 0.15s;
+  }
+  .back-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .word-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 0.75rem;
+  }
+  .word-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 1rem 1.1rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.9rem;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .word-card:hover { border-color: var(--accent); box-shadow: var(--shadow); }
+  .word-card .speak-btn {
+    background: var(--surface2);
+    border: none;
+    border-radius: 8px;
+    width: 34px; height: 34px;
+    cursor: pointer;
+    font-size: 1rem;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.15s;
+  }
+  .word-card .speak-btn:hover { background: var(--accent); }
+  .word-card .word-info .word-en {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    font-size: 1rem;
+  }
+  .word-card .word-info .word-pos {
+    font-size: 0.7rem;
+    color: var(--accent);
+    font-weight: 500;
+    margin: 0.1rem 0;
+  }
+  .word-card .word-info .word-ko {
+    font-size: 0.82rem;
+    color: var(--text2);
+  }
+
+  /* ── LEVEL SELECT ── */
+  .level-select-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0.75rem;
+    margin: 1.5rem 0;
+  }
+  @media (max-width: 500px) { .level-select-grid { grid-template-columns: repeat(3, 1fr); } }
+  .ls-btn {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 1.2rem 0.5rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .ls-btn:hover, .ls-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .ls-btn .ls-num {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .ls-btn .ls-label {
+    font-size: 0.7rem;
+    margin-top: 0.25rem;
+    opacity: 0.75;
+  }
+
+  /* ── QUIZ SCREEN ── */
+  .quiz-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+  }
+  .quiz-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.78rem;
+    background: var(--surface2);
+    border-radius: 20px;
+    padding: 4px 12px;
+    color: var(--text2);
+  }
+  .quiz-progress-text {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.78rem;
+    color: var(--text2);
+  }
+  .progress-bar-wrap {
+    background: var(--surface2);
+    border-radius: 99px;
+    height: 6px;
+    margin-bottom: 2rem;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 99px;
+    transition: width 0.35s ease;
+  }
+
+  .quiz-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 18px;
+    padding: 2rem;
+    margin-bottom: 1.25rem;
+    box-shadow: var(--shadow);
+  }
+  .quiz-word {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    margin-bottom: 0.5rem;
+  }
+  .quiz-sentence {
+    font-size: 0.92rem;
+    color: var(--text2);
+    line-height: 1.65;
+    margin-bottom: 0.25rem;
+    border-left: 3px solid var(--border);
+    padding-left: 0.75rem;
+  }
+  .quiz-sentence strong {
+    color: var(--accent);
+    font-style: italic;
+  }
+  .quiz-question {
+    font-size: 0.88rem;
+    color: var(--text3);
+    margin-top: 1rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .options-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+  }
+  @media (max-width: 500px) { .options-grid { grid-template-columns: 1fr; } }
+
+  .opt-btn {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 1rem 1.1rem;
+    text-align: left;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.9rem;
+    color: var(--text);
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    line-height: 1.4;
+  }
+  .opt-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: rgba(45,91,227,0.04);
+  }
+  .opt-btn .opt-letter {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    font-weight: 600;
+    width: 24px; height: 24px;
+    border-radius: 6px;
+    background: var(--surface2);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.15s;
+  }
+  .opt-btn.correct {
+    background: rgba(26,158,92,0.08);
+    border-color: var(--correct);
+    color: var(--correct);
+  }
+  .opt-btn.correct .opt-letter { background: var(--correct); color: #fff; }
+  .opt-btn.wrong {
+    background: rgba(217,48,37,0.06);
+    border-color: var(--wrong);
+    color: var(--wrong);
+  }
+  .opt-btn.wrong .opt-letter { background: var(--wrong); color: #fff; }
+  .opt-btn:disabled { cursor: default; }
+
+  /* ── FEEDBACK BOX ── */
+  .feedback-box {
+    border-radius: 14px;
+    padding: 1.2rem 1.4rem;
+    margin-bottom: 1.25rem;
+    display: none;
+    animation: slideUp 0.2s ease;
+  }
+  @keyframes slideUp {
+    from { opacity:0; transform: translateY(8px); }
+    to   { opacity:1; transform: translateY(0); }
+  }
+  .feedback-box.show { display: block; }
+  .feedback-box.correct-fb {
+    background: rgba(26,158,92,0.08);
+    border: 1.5px solid rgba(26,158,92,0.3);
+  }
+  .feedback-box.wrong-fb {
+    background: rgba(217,48,37,0.06);
+    border: 1.5px solid rgba(217,48,37,0.2);
+  }
+  .fb-title {
+    font-weight: 700;
+    font-size: 0.95rem;
+    margin-bottom: 0.4rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .correct-fb .fb-title { color: var(--correct); }
+  .wrong-fb .fb-title { color: var(--wrong); }
+  .fb-explain { font-size: 0.85rem; color: var(--text2); line-height: 1.6; }
+  .fb-translation {
+    font-size: 0.85rem;
+    margin-top: 0.5rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--border);
+    color: var(--text);
+  }
+  .fb-translation strong { color: var(--accent); }
+
+  .next-btn {
+    width: 100%;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    padding: 1rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: none;
+  }
+  .next-btn.show { display: block; }
+  .next-btn:hover { background: #2450cc; }
+
+  /* ── RESULT SCREEN ── */
+  .result-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 20px;
+    padding: 2.5rem 2rem;
+    text-align: center;
+    box-shadow: var(--shadow-lg);
+    margin: 2rem 0;
+  }
+  .result-score {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 5rem;
+    font-weight: 700;
+    letter-spacing: -0.05em;
+    color: var(--accent);
+    line-height: 1;
+    margin-bottom: 0.25rem;
+  }
+  .result-score span { font-size: 2rem; }
+  .result-label { color: var(--text2); font-size: 1rem; margin-bottom: 2rem; }
+  .result-stats {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    margin-bottom: 2rem;
+  }
+  .stat-item .stat-val {
+    font-family: 'DM Mono', monospace;
+    font-size: 1.6rem;
+    font-weight: 500;
+  }
+  .stat-item .stat-key {
+    font-size: 0.75rem;
+    color: var(--text2);
+    margin-top: 0.15rem;
+  }
+  .result-actions { display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; }
+  .res-btn {
+    border-radius: 10px;
+    padding: 0.7rem 1.4rem;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+  }
+  .res-btn.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .res-btn:hover { box-shadow: var(--shadow); transform: translateY(-1px); }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed;
+    bottom: 2rem; left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--text);
+    color: #fff;
+    padding: 0.7rem 1.4rem;
+    border-radius: 99px;
+    font-size: 0.84rem;
+    font-weight: 500;
+    transition: transform 0.3s ease;
+    z-index: 999;
+    white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">인공지능영어<span>1</span></div>
+  <div class="header-right">TOEIC Vocabulary</div>
+</header>
+
+<div class="container">
+
+  <!-- ═══ HOME ═══ -->
+  <div class="screen active" id="screen-home">
+    <div class="home-hero">
+      <h1>TOEIC 핵심 단어<br><em>100</em>개 완전 정복</h1>
+      <p>자주 출제되는 필수 어휘를 단계별로 학습하세요</p>
+    </div>
+
+    <div class="mode-row">
+      <div class="mode-btn" onclick="goWordList()">
+        <div class="icon">📖</div>
+        <div>
+          <div class="mode-title">단어장 보기</div>
+          <div class="mode-desc">100개 단어 전체 목록 & 발음 듣기</div>
+        </div>
+      </div>
+      <div class="mode-btn" onclick="goLevelSelect()">
+        <div class="icon">✏️</div>
+        <div>
+          <div class="mode-title">퀴즈 풀기</div>
+          <div class="mode-desc">1~5단계 선택 후 20문제 도전</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="text-align:center; margin: 1rem 0 0.5rem; font-size:0.82rem; color:var(--text3); font-weight:500; text-transform:uppercase; letter-spacing:0.08em;">단계별 진행</div>
+    <div class="level-grid" id="level-overview">
+      <!-- filled by JS -->
+    </div>
+  </div>
+
+  <!-- ═══ WORD LIST ═══ -->
+  <div class="screen" id="screen-words">
+    <div class="section-header">
+      <h2>전체 단어장 <span style="color:var(--text3);font-weight:400;font-size:1rem;">(100)</span></h2>
+      <button class="back-btn" onclick="goHome()">← 홈</button>
+    </div>
+    <div class="word-grid" id="word-grid"></div>
+  </div>
+
+  <!-- ═══ LEVEL SELECT ═══ -->
+  <div class="screen" id="screen-level">
+    <div class="section-header">
+      <h2>단계 선택</h2>
+      <button class="back-btn" onclick="goHome()">← 홈</button>
+    </div>
+    <p style="color:var(--text2); font-size:0.9rem; margin-bottom:1rem;">단계를 선택하면 해당 단계 단어 20개로 퀴즈가 시작됩니다.</p>
+    <div class="level-select-grid">
+      <div class="ls-btn" onclick="startQuiz(1)"><div class="ls-num">1</div><div class="ls-label">단계</div></div>
+      <div class="ls-btn" onclick="startQuiz(2)"><div class="ls-num">2</div><div class="ls-label">단계</div></div>
+      <div class="ls-btn" onclick="startQuiz(3)"><div class="ls-num">3</div><div class="ls-label">단계</div></div>
+      <div class="ls-btn" onclick="startQuiz(4)"><div class="ls-num">4</div><div class="ls-label">단계</div></div>
+      <div class="ls-btn" onclick="startQuiz(5)"><div class="ls-num">5</div><div class="ls-label">단계</div></div>
+    </div>
+  </div>
+
+  <!-- ═══ QUIZ ═══ -->
+  <div class="screen" id="screen-quiz">
+    <div class="quiz-meta">
+      <div class="quiz-tag" id="quiz-level-tag">1단계</div>
+      <div class="quiz-progress-text" id="quiz-prog-text">1 / 20</div>
+    </div>
+    <div class="progress-bar-wrap"><div class="progress-bar" id="quiz-prog-bar"></div></div>
+
+    <div class="quiz-card" id="quiz-card">
+      <div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:0.75rem;">
+        <div class="quiz-word" id="q-word"></div>
+        <button onclick="speakWord(currentWord)" style="background:var(--surface2);border:none;border-radius:8px;width:32px;height:32px;cursor:pointer;font-size:0.95rem;">🔊</button>
+      </div>
+      <div class="quiz-sentence" id="q-sentence"></div>
+      <div class="quiz-question" id="q-question"></div>
+    </div>
+
+    <div class="options-grid" id="options-grid"></div>
+
+    <div class="feedback-box" id="feedback-box">
+      <div class="fb-title" id="fb-title"></div>
+      <div class="fb-explain" id="fb-explain"></div>
+      <div class="fb-translation" id="fb-translation"></div>
+    </div>
+
+    <button class="next-btn" id="next-btn" onclick="nextQuestion()">다음 문제 →</button>
+  </div>
+
+  <!-- ═══ RESULT ═══ -->
+  <div class="screen" id="screen-result">
+    <div class="result-card">
+      <div class="result-score" id="res-score">0<span>/20</span></div>
+      <div class="result-label" id="res-label">결과</div>
+      <div class="result-stats">
+        <div class="stat-item">
+          <div class="stat-val" id="res-correct" style="color:var(--correct)">0</div>
+          <div class="stat-key">정답</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-val" id="res-wrong" style="color:var(--wrong)">0</div>
+          <div class="stat-key">오답</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-val" id="res-pct" style="color:var(--accent)">0%</div>
+          <div class="stat-key">정답률</div>
+        </div>
+      </div>
+      <div class="result-actions">
+        <button class="res-btn" onclick="goHome()">홈으로</button>
+        <button class="res-btn" onclick="goLevelSelect()">다른 단계</button>
+        <button class="res-btn primary" onclick="retryQuiz()">다시 풀기</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ═══════════════════════════════════════════════
+   WORD DATA  — 100 words across 5 levels (20 each)
+═══════════════════════════════════════════════ */
+const WORDS = [
+  // ── LEVEL 1 ──
+  { level:1, word:"apply", pos:"v.", ko:"지원하다, 신청하다",
+    sentence:"She decided to <strong>apply</strong> for the marketing position.",
+    sentenceKo:"그녀는 마케팅 직책에 지원하기로 결심했다.",
+    quizType:"meaning",
+    options:["지원하다","취소하다","출발하다","연기하다"], answer:0,
+    explain:"'apply for'는 '~에 지원하다'라는 뜻의 핵심 표현입니다." },
+  { level:1, word:"schedule", pos:"n./v.", ko:"일정, 일정을 잡다",
+    sentence:"Please check the meeting <strong>schedule</strong> before Friday.",
+    sentenceKo:"금요일 전에 회의 일정을 확인하세요.",
+    quizType:"meaning",
+    options:["일정","예산","계획서","결과"],answer:0,
+    explain:"'schedule'은 명사(일정표)와 동사(일정을 잡다) 모두로 사용됩니다." },
+  { level:1, word:"budget", pos:"n.", ko:"예산",
+    sentence:"The project exceeded its <strong>budget</strong> by 10%.",
+    sentenceKo:"그 프로젝트는 예산을 10% 초과했다.",
+    quizType:"meaning",
+    options:["예산","기간","목표","수익"],answer:0,
+    explain:"'budget'은 재정 관련 TOEIC 문제에서 자주 등장하는 단어입니다." },
+  { level:1, word:"attend", pos:"v.", ko:"참석하다",
+    sentence:"All staff are required to <strong>attend</strong> the training session.",
+    sentenceKo:"모든 직원은 교육 세션에 참석해야 합니다.",
+    quizType:"meaning",
+    options:["참석하다","취소하다","준비하다","통보하다"],answer:0,
+    explain:"'attend a meeting/conference'처럼 '~에 참석하다'로 자주 쓰입니다." },
+  { level:1, word:"submit", pos:"v.", ko:"제출하다",
+    sentence:"Please <strong>submit</strong> your report by end of day.",
+    sentenceKo:"오늘 업무 종료 전까지 보고서를 제출하세요.",
+    quizType:"meaning",
+    options:["제출하다","검토하다","반환하다","작성하다"],answer:0,
+    explain:"'submit a document/form/report'는 사무 환경에서 매우 빈번히 나옵니다." },
+  { level:1, word:"confirm", pos:"v.", ko:"확인하다, 확정하다",
+    sentence:"Please <strong>confirm</strong> your reservation 24 hours in advance.",
+    sentenceKo:"24시간 전에 예약을 확인해 주세요.",
+    quizType:"meaning",
+    options:["확인하다","취소하다","변경하다","거절하다"],answer:0,
+    explain:"'confirm'은 예약·회의 등의 내용을 '공식적으로 확정'하는 의미입니다." },
+  { level:1, word:"purchase", pos:"v./n.", ko:"구입하다, 구매",
+    sentence:"You can <strong>purchase</strong> tickets at the front desk.",
+    sentenceKo:"안내 데스크에서 티켓을 구입할 수 있습니다.",
+    quizType:"meaning",
+    options:["구입하다","반품하다","예약하다","주문하다"],answer:0,
+    explain:"'purchase'는 'buy'보다 격식체이며 TOEIC에서 선호됩니다." },
+  { level:1, word:"available", pos:"adj.", ko:"이용 가능한, 구할 수 있는",
+    sentence:"The conference room is <strong>available</strong> from 2 PM.",
+    sentenceKo:"회의실은 오후 2시부터 이용 가능합니다.",
+    quizType:"meaning",
+    options:["이용 가능한","필수적인","적합한","예약된"],answer:0,
+    explain:"'available'은 사람·물건·시간 등이 '사용 가능한' 상태를 나타냅니다." },
+  { level:1, word:"require", pos:"v.", ko:"요구하다, 필요로 하다",
+    sentence:"This job <strong>requires</strong> at least five years of experience.",
+    sentenceKo:"이 직업은 최소 5년의 경력을 필요로 합니다.",
+    quizType:"meaning",
+    options:["요구하다","제공하다","허가하다","기대하다"],answer:0,
+    explain:"'require'는 공식적인 요건을 나타낼 때 사용됩니다." },
+  { level:1, word:"deadline", pos:"n.", ko:"마감 기한",
+    sentence:"The <strong>deadline</strong> for submissions is next Monday.",
+    sentenceKo:"제출 마감 기한은 다음 주 월요일입니다.",
+    quizType:"meaning",
+    options:["마감 기한","목표","시작일","공지사항"],answer:0,
+    explain:"'deadline'은 업무·과제의 '최종 제출 기한'을 의미합니다." },
+  { level:1, word:"improve", pos:"v.", ko:"개선하다, 향상시키다",
+    sentence:"We must <strong>improve</strong> our customer service quality.",
+    sentenceKo:"우리는 고객 서비스 품질을 개선해야 합니다.",
+    quizType:"meaning",
+    options:["개선하다","유지하다","분석하다","감소하다"],answer:0,
+    explain:"'improve'는 품질·성과를 긍정적으로 변화시킨다는 의미입니다." },
+  { level:1, word:"contact", pos:"v./n.", ko:"연락하다, 연락",
+    sentence:"Please <strong>contact</strong> us if you have any questions.",
+    sentenceKo:"질문이 있으시면 저희에게 연락하세요.",
+    quizType:"meaning",
+    options:["연락하다","방문하다","신청하다","보고하다"],answer:0,
+    explain:"'contact'는 동사·명사 모두로 쓰이며 비즈니스 문서에 흔합니다." },
+  { level:1, word:"increase", pos:"v./n.", ko:"증가하다, 증가",
+    sentence:"Sales <strong>increased</strong> by 15% last quarter.",
+    sentenceKo:"지난 분기에 판매가 15% 증가했습니다.",
+    quizType:"meaning",
+    options:["증가하다","감소하다","유지되다","분석되다"],answer:0,
+    explain:"'increase'는 수치·수량이 '올라가다'라는 의미이며 반의어는 'decrease'입니다." },
+  { level:1, word:"department", pos:"n.", ko:"부서",
+    sentence:"The HR <strong>department</strong> will handle the onboarding.",
+    sentenceKo:"인사 부서가 신입 직원 교육을 담당합니다.",
+    quizType:"meaning",
+    options:["부서","지점","회사","위원회"],answer:0,
+    explain:"'department'는 회사 내 '특정 업무를 담당하는 부서'를 의미합니다." },
+  { level:1, word:"expense", pos:"n.", ko:"비용, 경비",
+    sentence:"Please submit your travel <strong>expenses</strong> by Friday.",
+    sentenceKo:"금요일까지 출장 경비를 제출하세요.",
+    quizType:"meaning",
+    options:["비용","수입","세금","할인"],answer:0,
+    explain:"'expense'는 지출된 비용, 특히 업무상 경비를 뜻합니다." },
+  { level:1, word:"meeting", pos:"n.", ko:"회의",
+    sentence:"The weekly <strong>meeting</strong> starts at 9 AM sharp.",
+    sentenceKo:"주간 회의는 정각 오전 9시에 시작합니다.",
+    quizType:"meaning",
+    options:["회의","강연","발표","면접"],answer:0,
+    explain:"'meeting'은 TOEIC Part 4 방송 지문에 매우 자주 나옵니다." },
+  { level:1, word:"notify", pos:"v.", ko:"알리다, 통보하다",
+    sentence:"Please <strong>notify</strong> the manager of any changes.",
+    sentenceKo:"변경 사항이 있으면 관리자에게 알려 주세요.",
+    quizType:"meaning",
+    options:["알리다","묻다","수정하다","검토하다"],answer:0,
+    explain:"'notify'는 공식적으로 '통지·통보하다'는 뜻입니다." },
+  { level:1, word:"order", pos:"v./n.", ko:"주문하다, 주문",
+    sentence:"We need to <strong>order</strong> more office supplies this week.",
+    sentenceKo:"이번 주에 사무용품을 더 주문해야 합니다.",
+    quizType:"meaning",
+    options:["주문하다","반품하다","확인하다","전달하다"],answer:0,
+    explain:"'order'는 상품 구매 요청을 의미하며 'place an order'도 자주 쓰입니다." },
+  { level:1, word:"staff", pos:"n.", ko:"직원들",
+    sentence:"All <strong>staff</strong> should wear ID badges at all times.",
+    sentenceKo:"모든 직원은 항상 신분증을 착용해야 합니다.",
+    quizType:"meaning",
+    options:["직원들","고객들","관리자들","방문객들"],answer:0,
+    explain:"'staff'는 집합 명사로 한 회사의 전체 직원을 가리킵니다." },
+  { level:1, word:"report", pos:"n./v.", ko:"보고서, 보고하다",
+    sentence:"The quarterly <strong>report</strong> will be released on Thursday.",
+    sentenceKo:"분기별 보고서는 목요일에 발표될 예정입니다.",
+    quizType:"meaning",
+    options:["보고서","발표","일정표","계약서"],answer:0,
+    explain:"'report'는 업무 결과를 정리한 '보고서' 또는 '보고하다'를 의미합니다." },
+
+  // ── LEVEL 2 ──
+  { level:2, word:"negotiate", pos:"v.", ko:"협상하다",
+    sentence:"The two companies agreed to <strong>negotiate</strong> the contract terms.",
+    sentenceKo:"두 회사는 계약 조건을 협상하기로 합의했다.",
+    quizType:"meaning",
+    options:["협상하다","서명하다","취소하다","연장하다"],answer:0,
+    explain:"'negotiate'는 합의점을 찾기 위해 '협의하다'는 의미입니다." },
+  { level:2, word:"implement", pos:"v.", ko:"시행하다, 실행하다",
+    sentence:"We plan to <strong>implement</strong> the new policy next month.",
+    sentenceKo:"우리는 다음 달부터 새 정책을 시행할 계획입니다.",
+    quizType:"meaning",
+    options:["시행하다","검토하다","수정하다","보고하다"],answer:0,
+    explain:"'implement a plan/policy'는 계획을 실제로 '실행에 옮기다'라는 뜻입니다." },
+  { level:2, word:"delegate", pos:"v.", ko:"위임하다, 대표단",
+    sentence:"Managers should learn to <strong>delegate</strong> tasks effectively.",
+    sentenceKo:"관리자들은 업무를 효과적으로 위임하는 법을 배워야 한다.",
+    quizType:"meaning",
+    options:["위임하다","감독하다","평가하다","수행하다"],answer:0,
+    explain:"'delegate'는 자신의 권한이나 업무를 타인에게 넘기는 것입니다." },
+  { level:2, word:"revenue", pos:"n.", ko:"수익, 매출",
+    sentence:"The company's annual <strong>revenue</strong> grew by 20%.",
+    sentenceKo:"회사의 연간 수익은 20% 성장했다.",
+    quizType:"meaning",
+    options:["수익","비용","투자","손실"],answer:0,
+    explain:"'revenue'는 사업 활동으로 벌어들인 총 수입을 의미합니다." },
+  { level:2, word:"conduct", pos:"v.", ko:"실시하다, 수행하다",
+    sentence:"The team will <strong>conduct</strong> a survey next week.",
+    sentenceKo:"팀은 다음 주에 설문조사를 실시할 것이다.",
+    quizType:"meaning",
+    options:["실시하다","작성하다","취소하다","발표하다"],answer:0,
+    explain:"'conduct a survey/interview/meeting'처럼 공식 활동을 '진행하다'라는 뜻입니다." },
+  { level:2, word:"efficient", pos:"adj.", ko:"효율적인",
+    sentence:"We need a more <strong>efficient</strong> way to manage inventory.",
+    sentenceKo:"우리는 재고를 관리하는 더 효율적인 방법이 필요하다.",
+    quizType:"meaning",
+    options:["효율적인","효과적인","경제적인","생산적인"],answer:0,
+    explain:"'efficient'는 최소 자원으로 최대 결과를 내는 '효율성'을 강조합니다." },
+  { level:2, word:"priority", pos:"n.", ko:"우선순위",
+    sentence:"Customer satisfaction is our top <strong>priority</strong>.",
+    sentenceKo:"고객 만족은 우리의 최우선 과제입니다.",
+    quizType:"meaning",
+    options:["우선순위","전략","목표","기준"],answer:0,
+    explain:"'top priority'는 '최우선 사항'을 뜻하는 비즈니스 표현입니다." },
+  { level:2, word:"evaluate", pos:"v.", ko:"평가하다",
+    sentence:"We will <strong>evaluate</strong> the candidates after the interview.",
+    sentenceKo:"면접 후 지원자들을 평가할 것입니다.",
+    quizType:"meaning",
+    options:["평가하다","선발하다","훈련시키다","면접하다"],answer:0,
+    explain:"'evaluate'는 기준에 따라 객관적으로 판단하는 '평가'를 의미합니다." },
+  { level:2, word:"proposal", pos:"n.", ko:"제안(서)",
+    sentence:"Please review the <strong>proposal</strong> before the board meeting.",
+    sentenceKo:"이사회 회의 전에 제안서를 검토하세요.",
+    quizType:"meaning",
+    options:["제안서","보고서","계약서","청구서"],answer:0,
+    explain:"'submit/review a proposal'은 비즈니스 협상에서 자주 쓰입니다." },
+  { level:2, word:"forecast", pos:"n./v.", ko:"예측, 예측하다",
+    sentence:"The sales <strong>forecast</strong> for Q4 looks promising.",
+    sentenceKo:"4분기 판매 예측은 유망해 보입니다.",
+    quizType:"meaning",
+    options:["예측","분석","결과","계획"],answer:0,
+    explain:"'forecast'는 미래의 결과를 데이터 기반으로 '예측'하는 것입니다." },
+  { level:2, word:"coordinate", pos:"v.", ko:"조정하다, 조율하다",
+    sentence:"She will <strong>coordinate</strong> the logistics for the event.",
+    sentenceKo:"그녀는 행사의 물류를 조율할 것이다.",
+    quizType:"meaning",
+    options:["조정하다","분석하다","보고하다","참석하다"],answer:0,
+    explain:"'coordinate'는 여러 요소나 사람들을 효율적으로 '조율'하는 것입니다." },
+  { level:2, word:"presentation", pos:"n.", ko:"발표, 프레젠테이션",
+    sentence:"The CEO gave an impressive <strong>presentation</strong> to investors.",
+    sentenceKo:"CEO는 투자자들에게 인상적인 발표를 했다.",
+    quizType:"meaning",
+    options:["발표","회의","보고서","인터뷰"],answer:0,
+    explain:"'give/make a presentation'은 공식적으로 내용을 발표하는 행위입니다." },
+  { level:2, word:"manufacture", pos:"v.", ko:"제조하다",
+    sentence:"This factory <strong>manufactures</strong> electronic components.",
+    sentenceKo:"이 공장은 전자 부품을 제조합니다.",
+    quizType:"meaning",
+    options:["제조하다","설계하다","조립하다","수출하다"],answer:0,
+    explain:"'manufacture'는 대규모로 물건을 '생산·제조'하는 것을 의미합니다." },
+  { level:2, word:"qualified", pos:"adj.", ko:"자격이 있는",
+    sentence:"Only <strong>qualified</strong> applicants will be considered.",
+    sentenceKo:"자격을 갖춘 지원자만 고려 대상이 됩니다.",
+    quizType:"meaning",
+    options:["자격이 있는","경험 많은","선발된","추천된"],answer:0,
+    explain:"'qualified'는 특정 직무에 필요한 자격·기술을 갖춘 상태입니다." },
+  { level:2, word:"regarding", pos:"prep.", ko:"~에 관하여",
+    sentence:"Please contact me <strong>regarding</strong> any changes to the plan.",
+    sentenceKo:"계획 변경 사항에 관해 저에게 연락하세요.",
+    quizType:"meaning",
+    options:["~에 관하여","~에 따라","~와 함께","~에도 불구하고"],answer:0,
+    explain:"'regarding'은 이메일·공문서에서 주제를 소개할 때 자주 씁니다." },
+  { level:2, word:"proceed", pos:"v.", ko:"진행하다, 나아가다",
+    sentence:"You may <strong>proceed</strong> with the project as planned.",
+    sentenceKo:"계획대로 프로젝트를 진행해도 됩니다.",
+    quizType:"meaning",
+    options:["진행하다","중단하다","검토하다","수정하다"],answer:0,
+    explain:"'proceed'는 어떤 일을 승인 후 '계속 추진하다'라는 의미입니다." },
+  { level:2, word:"inventory", pos:"n.", ko:"재고, 목록",
+    sentence:"We need to take <strong>inventory</strong> at the end of the month.",
+    sentenceKo:"월말에 재고를 조사해야 합니다.",
+    quizType:"meaning",
+    options:["재고","예산","주문","공급"],answer:0,
+    explain:"'inventory'는 창고에 보유 중인 물품과 그 목록을 의미합니다." },
+  { level:2, word:"survey", pos:"n./v.", ko:"설문조사, 조사하다",
+    sentence:"A customer <strong>survey</strong> was sent to 500 clients.",
+    sentenceKo:"500명의 고객에게 설문조사가 발송되었다.",
+    quizType:"meaning",
+    options:["설문조사","인터뷰","회의","보고서"],answer:0,
+    explain:"'conduct/send a survey'는 의견이나 데이터를 수집하기 위한 도구입니다." },
+  { level:2, word:"invest", pos:"v.", ko:"투자하다",
+    sentence:"The company plans to <strong>invest</strong> in renewable energy.",
+    sentenceKo:"회사는 재생 에너지에 투자할 계획이다.",
+    quizType:"meaning",
+    options:["투자하다","절약하다","지출하다","분배하다"],answer:0,
+    explain:"'invest in'은 미래 수익을 기대하며 자원을 '투입하다'라는 뜻입니다." },
+  { level:2, word:"expand", pos:"v.", ko:"확장하다",
+    sentence:"The brand aims to <strong>expand</strong> into Asian markets.",
+    sentenceKo:"그 브랜드는 아시아 시장으로 확장하려 한다.",
+    quizType:"meaning",
+    options:["확장하다","유지하다","축소하다","분석하다"],answer:0,
+    explain:"'expand operations/markets'는 사업 영역을 넓히는 것을 의미합니다." },
+
+  // ── LEVEL 3 ──
+  { level:3, word:"accommodate", pos:"v.", ko:"수용하다, 공간을 제공하다",
+    sentence:"The hall can <strong>accommodate</strong> up to 300 guests.",
+    sentenceKo:"그 홀은 최대 300명의 손님을 수용할 수 있다.",
+    quizType:"meaning",
+    options:["수용하다","제공하다","방문하다","관리하다"],answer:0,
+    explain:"'accommodate'는 공간이나 조건을 '맞추어 주다'는 뜻입니다." },
+  { level:3, word:"consecutive", pos:"adj.", ko:"연속적인",
+    sentence:"The store has been closed for three <strong>consecutive</strong> days.",
+    sentenceKo:"그 가게는 연속 3일 동안 문을 닫았다.",
+    quizType:"meaning",
+    options:["연속적인","임시적인","정기적인","간헐적인"],answer:0,
+    explain:"'consecutive days/months'는 끊김 없이 '연달아 이어지는' 것을 의미합니다." },
+  { level:3, word:"reimburse", pos:"v.", ko:"환급하다, 변제하다",
+    sentence:"The company will <strong>reimburse</strong> your travel expenses.",
+    sentenceKo:"회사는 출장 비용을 환급해 줄 것이다.",
+    quizType:"meaning",
+    options:["환급하다","청구하다","지불하다","할인하다"],answer:0,
+    explain:"'reimburse'는 먼저 지출한 비용을 나중에 '돌려주다'라는 의미입니다." },
+  { level:3, word:"tentative", pos:"adj.", ko:"잠정적인, 임시의",
+    sentence:"The <strong>tentative</strong> schedule may change before the event.",
+    sentenceKo:"잠정 일정은 행사 전에 변경될 수 있다.",
+    quizType:"meaning",
+    options:["잠정적인","확정된","임의의","엄격한"],answer:0,
+    explain:"'tentative'는 아직 '확정되지 않은, 잠정적인' 상태를 나타냅니다." },
+  { level:3, word:"obsolete", pos:"adj.", ko:"구식의, 더 이상 쓰이지 않는",
+    sentence:"The old software has become <strong>obsolete</strong>.",
+    sentenceKo:"구형 소프트웨어는 이제 구식이 되었다.",
+    quizType:"meaning",
+    options:["구식의","최신의","고급의","불필요한"],answer:0,
+    explain:"'obsolete'는 기술이나 방법이 더 이상 현대적이지 않은 상태입니다." },
+  { level:3, word:"retain", pos:"v.", ko:"보유하다, 유지하다",
+    sentence:"It is important to <strong>retain</strong> experienced employees.",
+    sentenceKo:"경험 있는 직원들을 유지하는 것이 중요하다.",
+    quizType:"meaning",
+    options:["보유하다","해고하다","훈련하다","채용하다"],answer:0,
+    explain:"'retain staff/clients'는 기존 인력·고객을 '유지'하다는 뜻입니다." },
+  { level:3, word:"substantial", pos:"adj.", ko:"상당한",
+    sentence:"The merger resulted in <strong>substantial</strong> cost savings.",
+    sentenceKo:"합병으로 상당한 비용 절감이 이루어졌다.",
+    quizType:"meaning",
+    options:["상당한","최소의","부분적인","예상치 못한"],answer:0,
+    explain:"'substantial'은 양·크기·정도가 '꽤 큰, 상당한' 것을 의미합니다." },
+  { level:3, word:"comply", pos:"v.", ko:"준수하다, 따르다",
+    sentence:"All employees must <strong>comply</strong> with safety regulations.",
+    sentenceKo:"모든 직원은 안전 규정을 준수해야 합니다.",
+    quizType:"meaning",
+    options:["준수하다","무시하다","수정하다","보고하다"],answer:0,
+    explain:"'comply with regulations/rules'는 규정을 '지키다'라는 뜻입니다." },
+  { level:3, word:"adequate", pos:"adj.", ko:"충분한, 적절한",
+    sentence:"Make sure the lighting is <strong>adequate</strong> for the task.",
+    sentenceKo:"작업에 충분한 조명이 있는지 확인하세요.",
+    quizType:"meaning",
+    options:["충분한","불충분한","초과된","임시적인"],answer:0,
+    explain:"'adequate'는 최소한의 요구를 충족하는 '충분한' 수준을 뜻합니다." },
+  { level:3, word:"prospective", pos:"adj.", ko:"잠재적인, 예비의",
+    sentence:"The firm is meeting with <strong>prospective</strong> clients.",
+    sentenceKo:"회사는 잠재 고객들과 미팅을 하고 있다.",
+    quizType:"meaning",
+    options:["잠재적인","기존의","현재의","경쟁하는"],answer:0,
+    explain:"'prospective client/employee'는 '앞으로의 고객·직원'을 의미합니다." },
+  { level:3, word:"negotiate", pos:"v.", ko:"협상하다",
+    sentence:"They had to <strong>negotiate</strong> a better deal with suppliers.",
+    sentenceKo:"그들은 공급업체와 더 나은 거래를 협상해야 했다.",
+    quizType:"sentence",
+    options:["협상하다","결론짓다","발표하다","검토하다"],answer:0,
+    explain:"'negotiate a deal'은 양측이 합의점을 찾기 위해 '협상하다'라는 뜻입니다." },
+  { level:3, word:"allocate", pos:"v.", ko:"할당하다, 배분하다",
+    sentence:"Resources must be <strong>allocated</strong> efficiently across teams.",
+    sentenceKo:"자원은 팀 전체에 효율적으로 배분되어야 한다.",
+    quizType:"meaning",
+    options:["할당하다","낭비하다","삭감하다","평가하다"],answer:0,
+    explain:"'allocate a budget/resources'는 자원을 목적에 맞게 '배분'하는 것입니다." },
+  { level:3, word:"protocol", pos:"n.", ko:"절차, 규약",
+    sentence:"Follow the standard <strong>protocol</strong> when handling complaints.",
+    sentenceKo:"불만 처리 시 표준 절차를 따르세요.",
+    quizType:"meaning",
+    options:["절차","정책","기준","규정"],answer:0,
+    explain:"'protocol'은 공식 상황에서 따라야 할 '절차·예절'을 의미합니다." },
+  { level:3, word:"fluctuate", pos:"v.", ko:"변동하다, 오르내리다",
+    sentence:"Exchange rates tend to <strong>fluctuate</strong> daily.",
+    sentenceKo:"환율은 매일 변동하는 경향이 있다.",
+    quizType:"meaning",
+    options:["변동하다","안정되다","급등하다","하락하다"],answer:0,
+    explain:"'fluctuate'는 수치나 상황이 불규칙하게 '오르내리다'라는 의미입니다." },
+  { level:3, word:"initiative", pos:"n.", ko:"계획, 솔선수범",
+    sentence:"The company launched a new environmental <strong>initiative</strong>.",
+    sentenceKo:"회사는 새로운 환경 계획을 시작했다.",
+    quizType:"meaning",
+    options:["계획","보고서","정책","규정"],answer:0,
+    explain:"'take the initiative'는 '주도적으로 행동하다', 'launch an initiative'는 '계획을 시작하다'입니다." },
+  { level:3, word:"comprehensive", pos:"adj.", ko:"포괄적인, 종합적인",
+    sentence:"We need a <strong>comprehensive</strong> review of our policies.",
+    sentenceKo:"우리는 정책에 대한 포괄적인 검토가 필요하다.",
+    quizType:"meaning",
+    options:["포괄적인","부분적인","간단한","임시적인"],answer:0,
+    explain:"'comprehensive'는 모든 측면을 포함하는 '전체적·종합적'인 것입니다." },
+  { level:3, word:"feasible", pos:"adj.", ko:"실현 가능한",
+    sentence:"The manager asked if the plan was <strong>feasible</strong>.",
+    sentenceKo:"관리자는 그 계획이 실현 가능한지 물었다.",
+    quizType:"meaning",
+    options:["실현 가능한","불가능한","유리한","복잡한"],answer:0,
+    explain:"'feasible'은 계획이나 아이디어가 '실제로 실행될 수 있는' 것을 의미합니다." },
+  { level:3, word:"optimize", pos:"v.", ko:"최적화하다",
+    sentence:"We need to <strong>optimize</strong> our supply chain process.",
+    sentenceKo:"우리는 공급망 프로세스를 최적화해야 한다.",
+    quizType:"meaning",
+    options:["최적화하다","단순화하다","자동화하다","표준화하다"],answer:0,
+    explain:"'optimize'는 시스템·과정을 가장 효율적인 상태로 만드는 것입니다." },
+  { level:3, word:"turnover", pos:"n.", ko:"이직률, 매출액",
+    sentence:"High employee <strong>turnover</strong> affects team productivity.",
+    sentenceKo:"높은 직원 이직률은 팀 생산성에 영향을 미친다.",
+    quizType:"meaning",
+    options:["이직률","출석률","성장률","만족도"],answer:0,
+    explain:"'turnover'는 문맥에 따라 '이직률' 또는 '총 매출액'을 의미합니다." },
+  { level:3, word:"benchmark", pos:"n.", ko:"기준점, 벤치마크",
+    sentence:"We use industry averages as a <strong>benchmark</strong> for performance.",
+    sentenceKo:"우리는 성과 기준점으로 업계 평균을 사용한다.",
+    quizType:"meaning",
+    options:["기준점","목표","지표","기록"],answer:0,
+    explain:"'benchmark'는 비교 기준이 되는 '표준·기준치'를 의미합니다." },
+
+  // ── LEVEL 4 ──
+  { level:4, word:"contingency", pos:"n.", ko:"비상 대책, 우발적 상황",
+    sentence:"We have a <strong>contingency</strong> plan in case of system failure.",
+    sentenceKo:"시스템 장애에 대비한 비상 대책이 있다.",
+    quizType:"meaning",
+    options:["비상 대책","기본 계획","우선 사항","위기 관리"],answer:0,
+    explain:"'contingency plan'은 예상치 못한 상황에 대비한 '대안 계획'입니다." },
+  { level:4, word:"procurement", pos:"n.", ko:"조달, 구매",
+    sentence:"The <strong>procurement</strong> team handles all vendor relationships.",
+    sentenceKo:"조달팀은 모든 공급업체 관계를 관리한다.",
+    quizType:"meaning",
+    options:["조달","배분","생산","검사"],answer:0,
+    explain:"'procurement'는 사업에 필요한 물품·서비스를 '조달·구입'하는 과정입니다." },
+  { level:4, word:"liability", pos:"n.", ko:"책임, 부채",
+    sentence:"The company is not liable for any damage after the warranty period.",
+    sentenceKo:"회사는 보증 기간 이후의 손상에 대해 <strong>책임</strong>이 없다.",
+    quizType:"meaning",
+    options:["책임","비용","손해","보험"],answer:0,
+    explain:"'liability'는 법적·재정적 '책임'을 뜻하며 'limited liability'도 중요한 표현입니다." },
+  { level:4, word:"discrepancy", pos:"n.", ko:"불일치, 차이",
+    sentence:"There is a <strong>discrepancy</strong> between the two financial reports.",
+    sentenceKo:"두 재무 보고서 사이에 불일치가 있다.",
+    quizType:"meaning",
+    options:["불일치","오류","지연","부족"],answer:0,
+    explain:"'discrepancy'는 두 수치나 내용 사이의 '차이·모순'을 의미합니다." },
+  { level:4, word:"incentive", pos:"n.", ko:"인센티브, 동기부여",
+    sentence:"The company offers a bonus as an <strong>incentive</strong> for top performers.",
+    sentenceKo:"회사는 우수 성과자에게 인센티브로 보너스를 제공한다.",
+    quizType:"meaning",
+    options:["인센티브","벌칙","의무","기준"],answer:0,
+    explain:"'incentive'는 행동을 '독려하는 보상이나 동기'를 의미합니다." },
+  { level:4, word:"scrutinize", pos:"v.", ko:"면밀히 조사하다",
+    sentence:"Auditors will <strong>scrutinize</strong> the financial records closely.",
+    sentenceKo:"감사관들은 재무 기록을 면밀히 조사할 것이다.",
+    quizType:"meaning",
+    options:["면밀히 조사하다","간략히 검토하다","승인하다","제출하다"],answer:0,
+    explain:"'scrutinize'는 세세하게 '면밀히 살피다'라는 강한 동사입니다." },
+  { level:4, word:"expedite", pos:"v.", ko:"신속히 처리하다",
+    sentence:"Can you <strong>expedite</strong> the shipping process for this order?",
+    sentenceKo:"이 주문의 배송 과정을 신속히 처리해 주시겠어요?",
+    quizType:"meaning",
+    options:["신속히 처리하다","연기하다","취소하다","추적하다"],answer:0,
+    explain:"'expedite'는 진행을 '빠르게 하거나 앞당기다'라는 의미입니다." },
+  { level:4, word:"arbitration", pos:"n.", ko:"중재",
+    sentence:"The dispute was resolved through <strong>arbitration</strong>.",
+    sentenceKo:"분쟁은 중재를 통해 해결되었다.",
+    quizType:"meaning",
+    options:["중재","소송","협상","계약"],answer:0,
+    explain:"'arbitration'은 제3자가 분쟁 당사자 사이에서 '중재'하는 법적 절차입니다." },
+  { level:4, word:"viable", pos:"adj.", ko:"실행 가능한, 생존 가능한",
+    sentence:"Is this a <strong>viable</strong> option given the current budget?",
+    sentenceKo:"현재 예산을 감안할 때 이것은 실행 가능한 선택인가?",
+    quizType:"meaning",
+    options:["실행 가능한","경제적인","효율적인","최적의"],answer:0,
+    explain:"'viable'은 실제로 '작동하거나 성공할 수 있는' 것을 의미합니다." },
+  { level:4, word:"reconcile", pos:"v.", ko:"조정하다, 화해시키다",
+    sentence:"The accountant needs to <strong>reconcile</strong> the monthly statements.",
+    sentenceKo:"회계사는 월별 명세서를 조정해야 한다.",
+    quizType:"meaning",
+    options:["조정하다","작성하다","검토하다","제출하다"],answer:0,
+    explain:"'reconcile accounts'는 회계에서 수치를 맞추어 '정산하다'라는 의미입니다." },
+  { level:4, word:"stipulate", pos:"v.", ko:"명시하다, 규정하다",
+    sentence:"The contract <strong>stipulates</strong> a 30-day notice period.",
+    sentenceKo:"계약서에는 30일 통보 기간이 명시되어 있다.",
+    quizType:"meaning",
+    options:["명시하다","제안하다","확인하다","수정하다"],answer:0,
+    explain:"'stipulate'는 계약이나 협정에서 조건을 '분명히 명시하다'라는 뜻입니다." },
+  { level:4, word:"redundant", pos:"adj.", ko:"불필요한, 잉여의",
+    sentence:"Some positions were made <strong>redundant</strong> after the merger.",
+    sentenceKo:"합병 후 일부 직책이 잉여 상태가 되었다.",
+    quizType:"meaning",
+    options:["불필요한","효율적인","추가적인","전문적인"],answer:0,
+    explain:"'redundant'는 영국 영어에서 '정리해고된'의 의미로도 쓰입니다." },
+  { level:4, word:"mitigate", pos:"v.", ko:"완화하다, 줄이다",
+    sentence:"Steps were taken to <strong>mitigate</strong> the financial risks.",
+    sentenceKo:"재정적 위험을 완화하기 위한 조치가 취해졌다.",
+    quizType:"meaning",
+    options:["완화하다","제거하다","방지하다","평가하다"],answer:0,
+    explain:"'mitigate risks/damage'는 부정적 영향을 '줄이거나 완화하다'라는 뜻입니다." },
+  { level:4, word:"consolidate", pos:"v.", ko:"통합하다, 강화하다",
+    sentence:"The firm plans to <strong>consolidate</strong> its overseas operations.",
+    sentenceKo:"회사는 해외 사업을 통합할 계획이다.",
+    quizType:"meaning",
+    options:["통합하다","분리하다","확장하다","축소하다"],answer:0,
+    explain:"'consolidate'는 여러 부분을 하나로 '합치거나 강화하다'라는 의미입니다." },
+  { level:4, word:"deferral", pos:"n.", ko:"연기, 유예",
+    sentence:"Payment <strong>deferral</strong> was granted due to the economic situation.",
+    sentenceKo:"경제 상황으로 인해 지불 연기가 허용되었다.",
+    quizType:"meaning",
+    options:["연기","취소","거절","승인"],answer:0,
+    explain:"'deferral'은 지급이나 결정을 나중으로 '미루는 것'을 의미합니다." },
+  { level:4, word:"meticulous", pos:"adj.", ko:"꼼꼼한, 세심한",
+    sentence:"She is known for her <strong>meticulous</strong> attention to detail.",
+    sentenceKo:"그녀는 세심한 세부 사항 주의로 유명하다.",
+    quizType:"meaning",
+    options:["꼼꼼한","신중한","빠른","창의적인"],answer:0,
+    explain:"'meticulous'는 아주 작은 부분도 '세밀하게 주의'를 기울이는 것입니다." },
+  { level:4, word:"leverage", pos:"v./n.", ko:"활용하다, 영향력",
+    sentence:"We can <strong>leverage</strong> our brand reputation to attract partners.",
+    sentenceKo:"브랜드 명성을 활용해 파트너를 유치할 수 있다.",
+    quizType:"meaning",
+    options:["활용하다","만들다","강화하다","창출하다"],answer:0,
+    explain:"'leverage'는 가진 자원이나 강점을 '최대한 이용하다'라는 의미입니다." },
+  { level:4, word:"stringent", pos:"adj.", ko:"엄격한, 엄정한",
+    sentence:"The new regulations are more <strong>stringent</strong> than before.",
+    sentenceKo:"새로운 규정은 이전보다 더 엄격하다.",
+    quizType:"meaning",
+    options:["엄격한","완화된","임시적인","불분명한"],answer:0,
+    explain:"'stringent standards/rules'는 '엄격하게 준수해야 하는' 기준을 뜻합니다." },
+  { level:4, word:"franchise", pos:"n.", ko:"프랜차이즈, 가맹점",
+    sentence:"They opened a new <strong>franchise</strong> in the city center.",
+    sentenceKo:"그들은 시내 중심가에 새 프랜차이즈를 열었다.",
+    quizType:"meaning",
+    options:["프랜차이즈","독립 점포","지점","협력사"],answer:0,
+    explain:"'franchise'는 본사의 이름과 시스템을 사용하는 '가맹점 사업 방식'입니다." },
+  { level:4, word:"portfolio", pos:"n.", ko:"포트폴리오, 사업군",
+    sentence:"The company's product <strong>portfolio</strong> covers ten categories.",
+    sentenceKo:"회사의 제품군은 열 가지 카테고리를 아우른다.",
+    quizType:"meaning",
+    options:["제품군","목록","실적표","견본"],answer:0,
+    explain:"'portfolio'는 개인 작업물 모음 또는 회사의 전체 '사업·제품 범위'를 뜻합니다." },
+
+  // ── LEVEL 5 ──
+  { level:5, word:"amortize", pos:"v.", ko:"분할 상환하다",
+    sentence:"The loan will be <strong>amortized</strong> over 10 years.",
+    sentenceKo:"대출금은 10년에 걸쳐 분할 상환될 것이다.",
+    quizType:"meaning",
+    options:["분할 상환하다","일시 상환하다","연장하다","취소하다"],answer:0,
+    explain:"'amortize'는 부채나 비용을 일정 기간에 걸쳐 '나눠 갚다'라는 뜻입니다." },
+  { level:5, word:"prerogative", pos:"n.", ko:"특권, 고유 권한",
+    sentence:"Setting the agenda is the chairman's <strong>prerogative</strong>.",
+    sentenceKo:"의제를 설정하는 것은 의장의 고유 권한이다.",
+    quizType:"meaning",
+    options:["특권","의무","책임","규정"],answer:0,
+    explain:"'prerogative'는 특정 지위에서만 갖는 '배타적 권리'를 의미합니다." },
+  { level:5, word:"liquidate", pos:"v.", ko:"청산하다, 현금화하다",
+    sentence:"They were forced to <strong>liquidate</strong> all assets to pay debts.",
+    sentenceKo:"그들은 부채를 갚기 위해 모든 자산을 청산해야 했다.",
+    quizType:"meaning",
+    options:["청산하다","매입하다","평가하다","보유하다"],answer:0,
+    explain:"'liquidate assets'는 자산을 팔아 '현금화하다'라는 재무 용어입니다." },
+  { level:5, word:"incumbent", pos:"adj./n.", ko:"현직의, 재임 중인",
+    sentence:"The <strong>incumbent</strong> CEO will retire at the end of this year.",
+    sentenceKo:"현직 CEO는 올해 말에 은퇴할 예정이다.",
+    quizType:"meaning",
+    options:["현직의","전직의","예비의","임시의"],answer:0,
+    explain:"'incumbent'는 현재 그 자리를 맡고 있는 '재직 중인' 사람을 가리킵니다." },
+  { level:5, word:"indemnify", pos:"v.", ko:"배상하다, 면책하다",
+    sentence:"The insurer agreed to <strong>indemnify</strong> the company for the losses.",
+    sentenceKo:"보험사는 손실에 대해 회사를 배상하기로 합의했다.",
+    quizType:"meaning",
+    options:["배상하다","청구하다","보장하다","지불하다"],answer:0,
+    explain:"'indemnify'는 손실이나 피해를 '보상·배상하다'라는 법률·보험 용어입니다." },
+  { level:5, word:"solvency", pos:"n.", ko:"지급 능력, 재정적 건전성",
+    sentence:"The audit confirmed the company's <strong>solvency</strong>.",
+    sentenceKo:"감사를 통해 회사의 지급 능력이 확인되었다.",
+    quizType:"meaning",
+    options:["지급 능력","수익성","유동성","효율성"],answer:0,
+    explain:"'solvency'는 부채를 모두 갚을 수 있는 '재정 건전 상태'를 의미합니다." },
+  { level:5, word:"arbitrage", pos:"n.", ko:"차익거래",
+    sentence:"Traders use <strong>arbitrage</strong> to exploit price differences.",
+    sentenceKo:"트레이더들은 가격 차이를 이용해 차익거래를 한다.",
+    quizType:"meaning",
+    options:["차익거래","선물거래","환투기","공매도"],answer:0,
+    explain:"'arbitrage'는 시장 간 가격 차이를 이용해 이익을 내는 '차익거래' 전략입니다." },
+  { level:5, word:"equitable", pos:"adj.", ko:"공정한, 공평한",
+    sentence:"The committee strives for an <strong>equitable</strong> distribution of resources.",
+    sentenceKo:"위원회는 자원의 공평한 배분을 위해 노력한다.",
+    quizType:"meaning",
+    options:["공정한","동등한","균등한","법적인"],answer:0,
+    explain:"'equitable'은 모든 사람을 '공정하게 대우하는' 것을 강조합니다." },
+  { level:5, word:"recourse", pos:"n.", ko:"의지, 구제 수단",
+    sentence:"Without a written contract, you have little <strong>recourse</strong>.",
+    sentenceKo:"서면 계약이 없으면 구제 수단이 거의 없다.",
+    quizType:"meaning",
+    options:["구제 수단","대안","보험","보호"],answer:0,
+    explain:"'have recourse to'는 '~에 의지하다', 'no recourse'는 '구제 수단이 없다'는 표현입니다." },
+  { level:5, word:"collateral", pos:"n.", ko:"담보",
+    sentence:"He offered his property as <strong>collateral</strong> for the loan.",
+    sentenceKo:"그는 대출 담보로 자신의 부동산을 제공했다.",
+    quizType:"meaning",
+    options:["담보","보증","계약","자산"],answer:0,
+    explain:"'collateral'은 대출 상환 불이행 시 채권자가 가져갈 수 있는 '담보'입니다." },
+  { level:5, word:"depreciation", pos:"n.", ko:"감가상각",
+    sentence:"Annual <strong>depreciation</strong> is calculated on fixed assets.",
+    sentenceKo:"연간 감가상각은 고정 자산에 대해 계산된다.",
+    quizType:"meaning",
+    options:["감가상각","평가절하","인플레이션","손실"],answer:0,
+    explain:"'depreciation'은 자산 가치가 시간이 지남에 따라 감소하는 '감가상각'입니다." },
+  { level:5, word:"subsidiary", pos:"n.", ko:"자회사",
+    sentence:"The firm acquired a <strong>subsidiary</strong> in Southeast Asia.",
+    sentenceKo:"그 회사는 동남아시아의 자회사를 인수했다.",
+    quizType:"meaning",
+    options:["자회사","합작회사","지점","협력사"],answer:0,
+    explain:"'subsidiary'는 모회사의 지배를 받는 '자회사'를 의미합니다." },
+  { level:5, word:"proprietor", pos:"n.", ko:"소유자, 경영주",
+    sentence:"The <strong>proprietor</strong> of the restaurant greeted us at the door.",
+    sentenceKo:"식당 주인이 문 앞에서 우리를 맞이했다.",
+    quizType:"meaning",
+    options:["소유자","관리자","직원","고객"],answer:0,
+    explain:"'proprietor'는 사업체를 소유하고 운영하는 '주인'을 뜻합니다." },
+  { level:5, word:"adjudicate", pos:"v.", ko:"판결하다, 심판하다",
+    sentence:"A neutral party was asked to <strong>adjudicate</strong> the dispute.",
+    sentenceKo:"중립적인 당사자가 분쟁을 판결해 달라는 요청을 받았다.",
+    quizType:"meaning",
+    options:["판결하다","중재하다","협상하다","검토하다"],answer:0,
+    explain:"'adjudicate'는 분쟁이나 경쟁에서 공식적으로 '결정을 내리다'라는 의미입니다." },
+  { level:5, word:"moratorium", pos:"n.", ko:"모라토리엄, 지불 유예",
+    sentence:"A <strong>moratorium</strong> on debt payments was declared.",
+    sentenceKo:"채무 지불 유예 조치가 선언되었다.",
+    quizType:"meaning",
+    options:["지불 유예","파산","채무 탕감","구제금융"],answer:0,
+    explain:"'moratorium'은 채무 이행이나 특정 활동을 일시적으로 '중단·유예하는 조치'입니다." },
+  { level:5, word:"divestiture", pos:"n.", ko:"자산 매각, 분리 처분",
+    sentence:"The board approved the <strong>divestiture</strong> of the non-core division.",
+    sentenceKo:"이사회는 비핵심 부문의 자산 매각을 승인했다.",
+    quizType:"meaning",
+    options:["자산 매각","합병","투자","통합"],answer:0,
+    explain:"'divestiture'는 기업이 사업부나 자산을 '매각·처분'하는 것을 말합니다." },
+  { level:5, word:"tangible", pos:"adj.", ko:"유형의, 실재하는",
+    sentence:"We need <strong>tangible</strong> results by the end of this quarter.",
+    sentenceKo:"이번 분기 말까지 실질적인 결과가 필요하다.",
+    quizType:"meaning",
+    options:["유형의","무형의","잠재적인","가상의"],answer:0,
+    explain:"'tangible assets'는 '유형 자산(물리적으로 존재하는 것)'을 뜻합니다." },
+  { level:5, word:"delineate", pos:"v.", ko:"명확히 구분하다, 묘사하다",
+    sentence:"The report clearly <strong>delineates</strong> each team's responsibilities.",
+    sentenceKo:"보고서는 각 팀의 책임을 명확히 구분하고 있다.",
+    quizType:"meaning",
+    options:["명확히 구분하다","요약하다","제안하다","수정하다"],answer:0,
+    explain:"'delineate'는 경계나 역할을 '선명하게 그어 구분하다'라는 의미입니다." },
+  { level:5, word:"ostensible", pos:"adj.", ko:"표면상의, 겉보기의",
+    sentence:"The <strong>ostensible</strong> reason for the visit was a routine inspection.",
+    sentenceKo:"방문의 표면적인 이유는 정기 점검이었다.",
+    quizType:"meaning",
+    options:["표면상의","실질적인","공식적인","비공개의"],answer:0,
+    explain:"'ostensible'은 실제 이유가 아닌 '겉으로 드러난 이유'를 뜻합니다." },
+  { level:5, word:"fiduciary", pos:"adj./n.", ko:"신탁의, 수탁자",
+    sentence:"Directors have a <strong>fiduciary</strong> duty to shareholders.",
+    sentenceKo:"이사들은 주주들에 대한 신탁 의무를 갖는다.",
+    quizType:"meaning",
+    options:["신탁의","법적인","계약상의","행정적인"],answer:0,
+    explain:"'fiduciary duty'는 타인의 이익을 위해 행동해야 할 '신탁·수탁 의무'입니다." },
+];
+
+/* ═══ STATE ═══ */
+let completedLevels = JSON.parse(localStorage.getItem('toeic_completed') || '[]');
+let currentLevel = 1;
+let quizWords = [];
+let currentQIndex = 0;
+let score = 0;
+let answered = false;
+let currentWord = null;
+
+/* ═══ SPEECH ═══ */
+function speakWord(word) {
+  if (!word) return;
+  const u = new SpeechSynthesisUtterance(word.word);
+  u.lang = 'en-US';
+  u.rate = 0.85;
+  speechSynthesis.cancel();
+  speechSynthesis.speak(u);
+}
+
+/* ═══ NAVIGATION ═══ */
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+}
+function goHome() { renderHome(); showScreen('home'); }
+function goWordList() { renderWordList(); showScreen('words'); }
+function goLevelSelect() { showScreen('level'); }
+
+/* ═══ HOME ═══ */
+function renderHome() {
+  const grid = document.getElementById('level-overview');
+  grid.innerHTML = '';
+  for (let lv = 1; lv <= 5; lv++) {
+    const done = completedLevels.includes(lv);
+    const d = document.createElement('div');
+    d.className = 'level-card';
+    d.innerHTML = `${done ? '<div class="badge">완료</div>' : ''}
+      <div class="num">${lv}</div>
+      <div class="label">단계</div>`;
+    d.onclick = () => startQuiz(lv);
+    grid.appendChild(d);
+  }
+}
+
+/* ═══ WORD LIST ═══ */
+function renderWordList() {
+  const grid = document.getElementById('word-grid');
+  grid.innerHTML = '';
+  WORDS.forEach(w => {
+    const d = document.createElement('div');
+    d.className = 'word-card';
+    d.innerHTML = `
+      <button class="speak-btn" onclick="event.stopPropagation(); speakWord(${JSON.stringify({word:w.word})})">🔊</button>
+      <div class="word-info">
+        <div class="word-en">${w.word}</div>
+        <div class="word-pos">${w.pos}</div>
+        <div class="word-ko">${w.ko}</div>
+      </div>`;
+    grid.appendChild(d);
+  });
+}
+
+/* ═══ QUIZ ═══ */
+function startQuiz(level) {
+  currentLevel = level;
+  quizWords = WORDS.filter(w => w.level === level).slice(0, 20);
+  // shuffle
+  for (let i = quizWords.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [quizWords[i], quizWords[j]] = [quizWords[j], quizWords[i]];
+  }
+  currentQIndex = 0;
+  score = 0;
+  showScreen('quiz');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  answered = false;
+  const w = quizWords[currentQIndex];
+  currentWord = w;
+
+  document.getElementById('quiz-level-tag').textContent = currentLevel + '단계';
+  document.getElementById('quiz-prog-text').textContent = (currentQIndex + 1) + ' / ' + quizWords.length;
+  document.getElementById('quiz-prog-bar').style.width = ((currentQIndex / quizWords.length) * 100) + '%';
+
+  // Strip HTML from sentence for word display
+  const plainSentence = w.sentence.replace(/<strong>/g, '').replace(/<\/strong>/g, '');
+
+  document.getElementById('q-word').textContent = w.word;
+  document.getElementById('q-sentence').innerHTML = w.sentence;
+  document.getElementById('q-question').textContent = '이 문장에서 ' + '"' + w.word + '"' + '의 뜻은?';
+
+  // Build 4 options (shuffle)
+  const opts = [...w.options];
+  const letters = ['A','B','C','D'];
+  // shuffle options keeping track of correct
+  const correctKo = w.options[w.answer];
+  for (let i = opts.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [opts[i], opts[j]] = [opts[j], opts[i]];
+  }
+  const newCorrectIdx = opts.indexOf(correctKo);
+
+  const grid = document.getElementById('options-grid');
+  grid.innerHTML = '';
+  opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.innerHTML = `<span class="opt-letter">${letters[i]}</span>${opt}`;
+    btn.onclick = () => selectAnswer(btn, i === newCorrectIdx, w, opts[newCorrectIdx], i);
+    grid.appendChild(btn);
+  });
+
+  // Hide feedback & next
+  const fb = document.getElementById('feedback-box');
+  fb.className = 'feedback-box';
+  document.getElementById('next-btn').className = 'next-btn';
+}
+
+function selectAnswer(btn, isCorrect, w, correctAnswer, idx) {
+  if (answered) return;
+  answered = true;
+
+  const allBtns = document.querySelectorAll('.opt-btn');
+  allBtns.forEach(b => b.disabled = true);
+
+  if (isCorrect) {
+    btn.classList.add('correct');
+    score++;
+  } else {
+    btn.classList.add('wrong');
+    // Highlight correct
+    allBtns.forEach(b => {
+      if (b.textContent.trim().endsWith(correctAnswer)) b.classList.add('correct');
+    });
+  }
+
+  // Feedback
+  const fb = document.getElementById('feedback-box');
+  const fbTitle = document.getElementById('fb-title');
+  const fbExplain = document.getElementById('fb-explain');
+  const fbTrans = document.getElementById('fb-translation');
+
+  if (isCorrect) {
+    fb.className = 'feedback-box correct-fb show';
+    fbTitle.textContent = '✓ 정답입니다!';
+    fbExplain.textContent = w.explain;
+  } else {
+    fb.className = 'feedback-box wrong-fb show';
+    fbTitle.textContent = '✗ 오답입니다. 정답: ' + correctAnswer;
+    fbExplain.textContent = w.explain;
+  }
+  fbTrans.innerHTML = '<strong>문장 번역</strong>: ' + w.sentenceKo;
+
+  document.getElementById('next-btn').className = 'next-btn show';
+}
+
+function nextQuestion() {
+  currentQIndex++;
+  if (currentQIndex >= quizWords.length) {
+    showResult();
+  } else {
+    renderQuestion();
+  }
+}
+
+function showResult() {
+  if (!completedLevels.includes(currentLevel)) {
+    completedLevels.push(currentLevel);
+    localStorage.setItem('toeic_completed', JSON.stringify(completedLevels));
+  }
+
+  const pct = Math.round((score / quizWords.length) * 100);
+  let label = '';
+  if (pct >= 90) label = '🏆 완벽해요! 다음 단계로 도전하세요!';
+  else if (pct >= 70) label = '👍 잘했어요! 조금만 더 연습하면 완벽해져요.';
+  else if (pct >= 50) label = '💪 좋아요! 틀린 단어를 다시 복습해 보세요.';
+  else label = '📚 단어장을 다시 보고 재도전해 보세요!';
+
+  document.getElementById('res-score').innerHTML = score + '<span>/' + quizWords.length + '</span>';
+  document.getElementById('res-label').textContent = label;
+  document.getElementById('res-correct').textContent = score;
+  document.getElementById('res-wrong').textContent = quizWords.length - score;
+  document.getElementById('res-pct').textContent = pct + '%';
+
+  document.getElementById('quiz-prog-bar').style.width = '100%';
+  showScreen('result');
+}
+
+function retryQuiz() { startQuiz(currentLevel); }
+
+/* ═══ TOAST ═══ */
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+/* ═══ INIT ═══ */
+renderHome();
+</script>
+</body>
+</html>
